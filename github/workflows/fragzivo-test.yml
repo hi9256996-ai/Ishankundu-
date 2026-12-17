@@ -1,0 +1,38 @@
+name: FRAGZIVO 24/7 Auto Health & Sync Check
+
+on:
+  push:
+    branches: [ "main" ]
+  schedule:
+    # প্রতি ৬ ঘণ্টা পরপর অটোমেটিক চেক করবে (আপনি পড়াশোনায় ব্যস্ত থাকলেও)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  e2e-full-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout FRAGZIVO Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Install Playwright Browsers
+        run: npx playwright install chromium --with-deps
+
+      - name: Build React + Vite App (TypeScript & Tailwind Check)
+        run: npm run build
+
+      - name: Run Automated User & Admin Simulation Tests
+        run: |
+          npm run preview -- --port 4173 &
+          sleep 4
+          npx playwright test tests/fragzivo-e2e.spec.ts
+          
