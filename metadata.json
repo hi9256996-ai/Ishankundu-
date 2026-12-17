@@ -1,0 +1,8 @@
+{
+  "name": "FRAGZIVO",
+  "description": "FRAGZIVO — Gaming Creator Service Marketplace connecting gamers, YouTubers, and esports brands with verified video editors, thumbnail designers, and motion artists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

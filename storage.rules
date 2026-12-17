@@ -1,0 +1,49 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAllowedImage() {
+      return request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+    }
+
+    function isAllowedPortfolioMedia() {
+      return (
+        (request.resource.contentType.matches('image/(jpeg|png|webp|gif)') && request.resource.size <= 8 * 1024 * 1024) ||
+        (request.resource.contentType.matches('video/(mp4|webm)') && request.resource.size <= 25 * 1024 * 1024)
+      );
+    }
+
+    function isAllowedAttachment() {
+      return request.resource.size <= 15 * 1024 * 1024 &&
+        request.resource.contentType.matches('(image/(jpeg|png|webp)|application/pdf|application/zip|video/(mp4|webm))');
+    }
+
+    // Seller avatars & covers
+    match /users/{userId}/profile/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == userId && isAllowedImage();
+    }
+
+    // Service cover images
+    match /services/{sellerId}/{serviceId}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == sellerId && isAllowedImage();
+    }
+
+    // Portfolio media (images & short videos)
+    match /portfolios/{sellerId}/{portfolioId}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == sellerId && isAllowedPortfolioMedia();
+    }
+
+    // Order delivery files & chat attachments (authenticated participants)
+    match /orders/{orderId}/{folder}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isAllowedAttachment();
+    }
+  }
+}
