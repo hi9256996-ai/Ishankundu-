@@ -1,0 +1,17 @@
+name: Auto Website Check
+
+on: [push]
+
+jobs:
+  check-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ফাইলগুলো ডাউনলোড হচ্ছে
+        uses: actions/checkout@v4
+
+      - name: HTML এবং লিংক চেক করা হচ্ছে
+        uses: JustinBeckwith/linkinator-action@v1
+        with:
+          paths: .
+          recurse: true
+          
