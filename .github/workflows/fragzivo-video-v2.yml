@@ -1,0 +1,40 @@
+name: FRAGZIVO Video Recording Check V2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  record-video-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies & Playwright
+        run: |
+          npm install --legacy-peer-deps
+          npm install -D @playwright/test --legacy-peer-deps
+          npx playwright install chromium --with-deps
+
+      - name: Build App
+        run: npm run build
+
+      - name: Run Test with Video Recording
+        run: |
+          npm run preview -- --port 4173 &
+          sleep 4
+          npx playwright test
+
+      - name: Save Video for Download
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-check-video
+          path: test-results/
+          
